@@ -1,0 +1,18 @@
+# {项目名} 环境变量模板
+# 使用方式：
+#   1. 复制本文件为 .env.example 并按项目改字段；真实值只进 .env
+#   2. .env 已被 .gitignore 排除，不会被提交
+#   3. 占位符一律 <YOUR_...>，禁止填真实密钥
+
+# ── 数据库 ──
+# {数据库} 连接字符串，格式：{协议}://用户名:密码@主机:端口/数据库名
+DATABASE_URL=<YOUR_DATABASE_URL>
+
+# ── 认证 ──
+# {签名密钥}，随机 32 字节以上字符串
+# 生成方式：openssl rand -hex 32
+AUTH_SECRET=<YOUR_AUTH_SECRET>
+
+# ── 第三方服务 ──
+# {服务名} API Key，从 {申请地址} 获取
+{SERVICE}_API_KEY=<YOUR_{SERVICE}_API_KEY>

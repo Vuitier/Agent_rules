@@ -1,0 +1,30 @@
+#!/bin/sh
+# 阻止敏感文件被提交
+# 安装：复制到 .git/hooks/pre-commit，chmod +x
+# 注意：本文件必须为 LF 换行。若在 Windows 上被转成 CRLF，sh 会报
+#       "bad interpreter" 而静默失效，安装前请确认行尾。
+
+PATTERNS='(^|/)\.env$|(^|/)\.env\.(local|dev|prod|production|staging|test)$|\.pem$|\.key$|\.p12$|\.pfx$|\.p8$|(^|/)credentials\.json$|(^|/)id_rsa'
+EXCEPTIONS='\.env\.example$'
+
+STAGED=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$STAGED" ] && exit 0
+
+BLOCKED=""
+for file in $STAGED; do
+  echo "$file" | grep -qE "$EXCEPTIONS" && continue
+  echo "$file" | grep -qE "$PATTERNS" && BLOCKED="$BLOCKED
+  $file"
+done
+
+if [ -n "$BLOCKED" ]; then
+  echo "════════════════════════════════════════"
+  echo "提交被阻止：检测到敏感文件"
+  echo "════════════════════════════════════════"
+  printf '%s\n' "$BLOCKED"
+  echo ""
+  echo "如确认无真实密钥，可用 git commit --no-verify 绕过（不推荐）"
+  echo "════════════════════════════════════════"
+  exit 1
+fi
+exit 0
